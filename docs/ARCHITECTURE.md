@@ -135,6 +135,8 @@ flowchart TD
 
 `ts.net` 及其子域名始终优先走 `DIRECT`，不受全局 QUIC 拦截规则影响。DNS 查询直连本机的 MagicDNS（`100.100.100.100`），fake-ip 模式下也返回真实地址。此路径需要运行 Mihomo 的设备能访问 Tailscale 的本地解析器。
 
+`fake-ip-filter` 还显式排除 `controlplane.tailscale.com`、`login.tailscale.com`、`*.tailscale.com` 和 `*.tun.ts.net`，解析上游和路由仍由各自的规则决定。
+
 当订阅中存在 `type: "tailscale"` 的节点时，脚本会：
 
 - 创建只包含 Tailscale 节点的「Tailscale」代理组；
