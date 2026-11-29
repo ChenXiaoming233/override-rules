@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.8.3](https://github.com/ChenXiaoming233/override-rules/compare/src-v2.8.2...src-v2.8.3) (2026-11-29)
+
+### Bug Fixes
+
+- 将 `controlplane.tailscale.com`、`login.tailscale.com`、`*.tailscale.com` 和 `*.tun.ts.net` 加入默认的 fake-ip 排除列表。([0745bd3](https://github.com/ChenXiaoming233/override-rules/commit/0745bd3db9d49b7d2f6e0ed88fe456e655043a69))
+
 ## [2.8.2](https://github.com/ChenXiaoming233/override-rules/compare/src-v2.8.1...src-v2.8.2) (2026-11-27)
 
 ### Bug Fixes
