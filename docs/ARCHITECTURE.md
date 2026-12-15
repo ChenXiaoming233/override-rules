@@ -82,7 +82,7 @@ flowchart TD
 | `src/builders/proxy-groups.ts` | 代理组组装（前置/地区主组/服务/倍率与地区子组/尾部） | `buildProxyGroups()` |
 | `src/builders/rules.ts` | 路由规则构建 | `buildRules()` |
 | `src/builders/rule-set` 引用 | 规则集名称受 `RuleSetKey` 约束，改名可编译期报错 | — |
-| `src/builders/dns.ts` | DNS 配置、fake-ip 过滤与上游字段继承 | `buildDns()` |
+| `src/builders/dns.ts` | DNS 配置、专用解析策略、fake-ip 过滤与上游字段继承 | `buildDns()` |
 | `src/builders/sniffer.ts` | 域名嗅探配置 | `snifferConfig` |
 | `src/builders/tun.ts` | TUN 模式配置 | `buildTunConfig()` |
 | `src/builders/full-config.ts` | `full=true` 时追加的完整内核参数 | `buildFullConfig()` |
@@ -145,6 +145,14 @@ flowchart TD
 
 没有 Tailscale 节点时，上述代理组和分流规则不会生成；TUN 仍输出统一的基础配置，并额外排除 Tailscale 地址段与本地网络地址段。`route-exclude-address` 始终包含 `10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`、`169.254.0.0/16`、`224.0.0.0/4`、`255.255.255.255/32`、`fe80::/10` 与 `ff00::/8`，覆盖 LocalSend、mDNS、SSDP/DLNA 等局域网发现所需的单播、组播与广播地址族。无 Tailscale 节点时还会排除 `fc00::/7`；存在 Tailscale 节点时不整体排除 ULA，以免 `fd7a:115c:a1e0::/48` 流量绕过 TUN。
 
+### Linux DO 集成
+
+脚本参考 [L 站 DoH 直连方案](https://linux.do/t/topic/3211581) 处理 `linux.do`：
+
+- 通过 `LinuxDO` Rule Provider（`geosite/linuxdo`，`mrs` 格式）将 `linux.do`、`ldstatic.com` 及其子域导向 `DIRECT`；规则位于广告和通用规则之前；
+- `nameserver-policy` 为 `+.linux.do` 指定专用 DoH `https://edge.1molchuan.top/linuxdo#DIRECT`，`respect-rules` 与 `direct-nameserver-follow-policy` 使 DIRECT 解析遵守该策略；
+- 该 DNS 策略仅在流量经过 Mihomo DNS 时生效；浏览器自带 DoH、客户端系统代理绕过列表等属于客户端设置，不由覆写脚本生成。
+
 ### 数据流
 
 - **分类结果即唯一数据源**：`analyzeNodes()` 一次性返回 `NodeAnalysis`，后续构建阶段不再回读 `config.proxies`，保证判定依据可追溯。
@@ -171,7 +179,7 @@ flowchart TD
 - 始终保留上游 `hosts`；
 - 在生成 DNS 配置后，合并上游的 `nameserver-policy`、`proxy-server-nameserver-policy` 和 `fake-ip-filter`；同名的 DNS 策略项以内置值为准；
 - `DIRECT` 出站的域名解析也遵循 `nameserver-policy`，未命中时仍使用 `direct-nameserver`；
-- 脚本生成的 DNS 核心设置保持优先级。内部 DNS 保持启用，默认不设置 `dns.listen`。解析请求遵循分流规则，`nameserver` 使用 Cloudflare 和 Google 的 DoH 服务。
+- 脚本生成的 DNS 核心设置保持优先级。内部 DNS 保持启用，默认不设置 `dns.listen`。解析请求遵循分流规则，`nameserver` 使用 Cloudflare 和 Google 的 DoH 服务；内置策略包含 `+.ts.net`（MagicDNS）与 `+.linux.do`（专用 DoH）。
 
 这样既能维持脚本的统一 DNS 行为，也能保留订阅提供方针对特定域名的策略。
 

@@ -7,7 +7,7 @@
 本仓库为 Mihomo/Substore 设计，提供高效、灵活的覆写规则（**不建议用于 Stash**）。核心特色如下：
 
 * 集成 [SukkaW/Surge](https://github.com/SukkaW/Surge) 与 [217heidai/adblockfilters](https://github.com/217heidai/adblockfilters) 等优质规则，兼容性强，覆盖面广。
-* 针对 Truth Social、E-Hentai、TikTok、加密货币等场景，新增专用分流规则，满足多样化需求。
+* 针对 Truth Social、E-Hentai、TikTok、Linux DO、加密货币等场景，新增专用分流规则，满足多样化需求。
 * 精简冗余，结构清晰，维护便捷。
 * 深度融合 [Loyalsoldier/v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat) GeoSite/GeoIP，分流更精准。
 * IP 规则默认添加 `no-resolve`，有效减少本地 DNS 解析，提升速度与隐私。
@@ -127,6 +127,21 @@ proxies:
 ```
 
 存在 Tailscale 节点时，TUN 不会整体排除 IPv6 ULA `fc00::/7`，以免 `fd7a:115c:a1e0::/48` 流量绕过 TUN；IPv4 本地网络、IPv6 link-local 与 IPv6 组播地址仍始终排除。
+
+### 关于 Linux DO 的说明
+
+参考 [L 站 DoH 直连方案](https://linux.do/t/topic/3211581)，脚本默认使用 `geosite/linuxdo` Rule Provider 将 `linux.do`、`ldstatic.com` 及其子域导向 `DIRECT`，并在 `nameserver-policy` 中为 `+.linux.do` 指定专用 DoH：
+
+```yaml
+dns:
+  nameserver-policy:
+    "+.linux.do": "https://edge.1molchuan.top/linuxdo#DIRECT"
+```
+
+- `LinuxDO` Rule Provider 使用 `https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/linuxdo.mrs`（`mrs` 格式），包含 `+.linux.do` 与 `+.ldstatic.com`。
+- `#DIRECT` 表示 DoH 请求本身直连；如果该 DoH 地址无法直连，可去掉 `#DIRECT` 或替换为其他 DoH。
+- 该策略只在流量经过 Mihomo DNS 时生效；浏览器自带 DoH、客户端系统代理绕过列表等属于客户端设置，不由覆写脚本生成。Clash Party 需关闭「控制 DNS 设置」和「控制域名嗅探」，避免客户端覆盖脚本生成的 DNS 与 sniffer 配置。
+- 该 DoH 为第三方服务；脚本仅将 `+.linux.do` 的解析交给它，如有隐私顾虑可替换为自建 DoH。
 
 ### 关于自动生成的 YAML 格式覆写
 
