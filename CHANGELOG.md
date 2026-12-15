@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.8.4](https://github.com/ChenXiaoming233/override-rules/compare/src-v2.8.3...src-v2.8.4) (2026-12-15)
+
+### Features
+
+- 添加 Linux DO 直连规则与专用 DoH，使用 geosite/linuxdo Rule Provider 并将 `+.linux.do` 交给专用 DoH 解析。([7c38b62](https://github.com/ChenXiaoming233/override-rules/commit/7c38b6248a0ddac5a4761afb061ec73c470ec3a1))
+
+### Documentation
+
+- 补充 Linux DO 直连范围、DoH 配置与客户端配置边界说明。([9c087e4](https://github.com/ChenXiaoming233/override-rules/commit/9c087e4f225eeb7c205cae1f47ac10a704c7ab13))
+
 ## [2.8.3](https://github.com/ChenXiaoming233/override-rules/compare/src-v2.8.2...src-v2.8.3) (2026-11-29)
 
 ### Bug Fixes
