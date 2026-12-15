@@ -1,16 +1,19 @@
 /**
  * 下载并校验所有 Rule Provider 的声明格式与内容契约。
  *
- * 该脚本在 CI 中运行，防止上游把 yaml 规则改为纯文本后直到运行时才暴露。
+ * 该脚本在 CI 中运行，防止上游规则集格式变化后直到运行时才暴露。
  */
 
 import { ruleSets } from "../src/catalog/rule-sets";
-import { validateRuleProviderContent } from "../src/catalog/rule-provider-format";
+import {
+    validateMrsContent,
+    validateRuleProviderContent,
+} from "../src/catalog/rule-provider-format";
 import type { RuleProvider } from "../src/types/clash";
 
 const TIMEOUT_MS = 30_000;
 
-async function download(url: string): Promise<string> {
+async function fetchProvider(url: string): Promise<Response> {
     const response = await fetch(url, {
         signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: { "user-agent": "override-rules-provider-validator" },
@@ -18,15 +21,23 @@ async function download(url: string): Promise<string> {
     if (!response.ok) {
         throw new Error(`HTTP ${response.status} ${response.statusText}`);
     }
-    return response.text();
+    return response;
+}
+
+async function validateProvider(name: string, provider: RuleProvider): Promise<void> {
+    const response = await fetchProvider(provider.url);
+    if (provider.format === "mrs") {
+        validateMrsContent(name, await response.arrayBuffer());
+        return;
+    }
+    validateRuleProviderContent(name, provider, await response.text());
 }
 
 async function main(): Promise<void> {
     const entries = Object.entries(ruleSets) as Array<[string, RuleProvider]>;
     const results = await Promise.allSettled(
         entries.map(async ([name, provider]) => {
-            const content = await download(provider.url);
-            validateRuleProviderContent(name, provider, content);
+            await validateProvider(name, provider);
             return name;
         })
     );

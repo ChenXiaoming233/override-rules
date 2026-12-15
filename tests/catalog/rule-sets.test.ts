@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { ruleSets } from "../../src/catalog/rule-sets";
-import { validateRuleProviderContent } from "../../src/catalog/rule-provider-format";
+import {
+    validateMrsContent,
+    validateRuleProviderContent,
+} from "../../src/catalog/rule-provider-format";
 import type { RuleProvider } from "../../src/types/clash";
 
 const SAMPLES: Record<string, string> = {
@@ -23,12 +26,33 @@ const SAMPLES: Record<string, string> = {
 
 describe("rule provider contracts", () => {
     for (const [name, provider] of Object.entries(ruleSets)) {
+        // mrs 为二进制格式，使用 validateMrsContent 单独校验。
+        if (provider.format === "mrs") continue;
         it(`${name} 的声明格式可解析对应内容`, () => {
             assert.doesNotThrow(() =>
                 validateRuleProviderContent(name, provider as RuleProvider, SAMPLES[name])
             );
         });
     }
+
+    it("LinuxDO 使用 MetaCubeX geosite mrs 规则集", () => {
+        assert.equal(ruleSets.LinuxDO.type, "http");
+        assert.equal(ruleSets.LinuxDO.behavior, "domain");
+        assert.equal(ruleSets.LinuxDO.format, "mrs");
+        assert.equal(ruleSets.LinuxDO.interval, 86400);
+        assert.equal(
+            ruleSets.LinuxDO.url,
+            "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/linuxdo.mrs"
+        );
+        assert.equal(ruleSets.LinuxDO.path, "./ruleset/linuxdo.mrs");
+    });
+
+    it("mrs 校验接受 Zstd 魔数并拒绝文本内容", () => {
+        const valid = new Uint8Array([0x28, 0xb5, 0x2f, 0xfd]).buffer;
+        const text = new Uint8Array([0x3c, 0x68, 0x74, 0x6d, 0x6c, 0x3e]).buffer;
+        assert.doesNotThrow(() => validateMrsContent("LinuxDO", valid));
+        assert.throws(() => validateMrsContent("Broken", text), /Zstd/);
+    });
 
     it("拒绝 yaml 声明却使用 classical 文本的 provider", () => {
         assert.throws(

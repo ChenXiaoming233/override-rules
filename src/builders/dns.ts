@@ -1,5 +1,5 @@
 /**
- * DNS 配置构建，包含 fake-ip 过滤列表与上游 DNS 字段继承。
+ * DNS 配置构建，包含 fake-ip 过滤列表、专用域名解析策略与上游 DNS 字段继承。
  */
 
 import type { DnsConfig, DnsPolicyValue } from "../types/clash";
@@ -114,7 +114,11 @@ export function buildDns({ fakeIPEnabled, ipv6Enabled, upstreamDns }: BuildDnsIn
         ipv6: ipv6Enabled,
         "default-nameserver": ["tls://223.5.5.5", "tls://223.6.6.6"],
         nameserver: ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"],
-        "nameserver-policy": { "+.ts.net": "udp://100.100.100.100#DIRECT" },
+        // linux.do 使用专用 DoH，避免公共或国内 DNS 解析受污染；DoH 请求本身直连。
+        "nameserver-policy": {
+            "+.ts.net": "udp://100.100.100.100#DIRECT",
+            "+.linux.do": "https://edge.1molchuan.top/linuxdo#DIRECT",
+        },
         "direct-nameserver-follow-policy": true,
         "fallback-filter": {
             geoip: true,

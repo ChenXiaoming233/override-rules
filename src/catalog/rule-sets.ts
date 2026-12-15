@@ -105,6 +105,15 @@ export const ruleSets = {
         url: `${CDN_URL}/gh/ChenXiaoming233/override-rules@main/ruleset/Weibo.list`,
         path: "./ruleset/Weibo.list",
     },
+    // linux.do 专用规则集，包含 linux.do 与 ldstatic.com。
+    LinuxDO: {
+        type: "http",
+        behavior: "domain",
+        format: "mrs",
+        interval: 86400,
+        url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/linuxdo.mrs",
+        path: "./ruleset/linuxdo.mrs",
+    },
     GFWList: {
         type: "http",
         behavior: "domain",

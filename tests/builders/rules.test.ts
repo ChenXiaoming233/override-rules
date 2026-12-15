@@ -32,6 +32,20 @@ describe("buildRules", () => {
         assert.ok(rules.includes("GEOSITE,cn,DIRECT"));
     });
 
+    it("LinuxDO 规则集直连且位于广告与通用规则之前", () => {
+        const rules = buildRules({ quicEnabled: true, hasTailscale: false });
+        const linuxDOIndex = rules.indexOf("RULE-SET,LinuxDO,DIRECT");
+        assert.notEqual(linuxDOIndex, -1);
+        for (const rule of [
+            "RULE-SET,SogouInput,搜狗输入法",
+            "RULE-SET,ADBlock,广告拦截",
+            "GEOSITE,cn,DIRECT",
+            "MATCH,Final",
+        ]) {
+            assert.ok(linuxDOIndex < rules.indexOf(rule), `LinuxDO 必须先于 ${rule}`);
+        }
+    });
+
     it("SogouInput 优先于广告规则，避免放行域名被广告规则拦截", () => {
         const rules = buildRules({ quicEnabled: true, hasTailscale: false });
         const sogouIndex = rules.indexOf("RULE-SET,SogouInput,搜狗输入法");

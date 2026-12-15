@@ -53,6 +53,16 @@ describe("buildDns", () => {
         }
     });
 
+    it("linux.do 使用专用 DoH 且 DoH 请求直连", () => {
+        for (const fakeIPEnabled of [true, false]) {
+            const dns = buildDns({ fakeIPEnabled, ipv6Enabled: false });
+            assert.equal(
+                dns["nameserver-policy"]?.["+.linux.do"],
+                "https://edge.1molchuan.top/linuxdo#DIRECT"
+            );
+        }
+    });
+
     it("继承其他上游 DNS 策略与 fake-ip-filter，不覆盖内置的同名策略", () => {
         const dns = buildDns({
             fakeIPEnabled: true,
@@ -74,6 +84,7 @@ describe("buildDns", () => {
         });
         assert.deepEqual(Object.entries(dns["nameserver-policy"] ?? {}), [
             ["+.ts.net", "udp://100.100.100.100#DIRECT"],
+            ["+.linux.do", "https://edge.1molchuan.top/linuxdo#DIRECT"],
             ["geosite:cn", ["223.5.5.5"]],
         ]);
         assert.deepEqual(dns["proxy-server-nameserver-policy"], { "node.example.org": "1.1.1.1" });

@@ -26,6 +26,8 @@ export function buildRules({ quicEnabled, hasTailscale }: BuildRulesInput): stri
         hasTailscale ? `IP-CIDR,100.64.0.0/10,${PROXY_GROUPS.TAILSCALE},no-resolve` : null,
         hasTailscale ? `IP-CIDR,fd7a:115c:a1e0::/48,${PROXY_GROUPS.TAILSCALE},no-resolve` : null,
         `GEOIP,private,DIRECT,no-resolve`,
+        // 早于广告与通用规则，确保 linux.do 与 ldstatic.com 直连。
+        ruleSet("LinuxDO", "DIRECT"),
         ruleSet("SogouInput", PROXY_GROUPS.SOGOU_INPUT),
         ruleSet("ADBlock", PROXY_GROUPS.AD_BLOCK),
         ruleSet("QiufengADBlock", PROXY_GROUPS.AD_BLOCK),

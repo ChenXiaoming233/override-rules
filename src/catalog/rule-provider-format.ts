@@ -2,6 +2,8 @@ import { parse } from "yaml";
 
 import type { RuleProvider } from "../types/clash";
 
+const MRS_ZSTD_MAGIC = [0x28, 0xb5, 0x2f, 0xfd] as const;
+
 const CLASSICAL_RULE_TYPES = new Set([
     "DOMAIN",
     "DOMAIN-SUFFIX",
@@ -102,5 +104,22 @@ export function validateRuleProviderContent(
 
     if (provider.format === "mrs") {
         throw new Error(`${providerName}: mrs provider 不能使用文本校验`);
+    }
+}
+
+/**
+ * 校验 `mrs` Rule Provider 的二进制内容。
+ *
+ * MetaCubeX 的 mrs 文件为 Zstd 压缩格式，校验魔数可避免把错误页或纯文本当作有效规则集。
+ * @param providerName - provider 名称，用于错误定位
+ * @param content - provider 的原始二进制内容
+ */
+export function validateMrsContent(providerName: string, content: ArrayBuffer): void {
+    const bytes = new Uint8Array(content);
+    if (bytes.length === 0) {
+        throw new Error(`${providerName}: mrs 内容为空`);
+    }
+    if (!MRS_ZSTD_MAGIC.every((byte, index) => bytes[index] === byte)) {
+        throw new Error(`${providerName}: mrs 内容不是有效的 Zstd 压缩数据`);
     }
 }
