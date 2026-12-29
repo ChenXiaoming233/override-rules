@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.8.5](https://github.com/ChenXiaoming233/override-rules/compare/src-v2.8.4...src-v2.8.5) (2026-12-29)
+
+### Features
+
+- 细分 Steam 分流：Valve SDR 网段与游戏下载直连优先于静态资源，商店、社区、Web API 与 `checkout.steampowered.com` 走代理，其余 Steam 域名归入「游戏平台」，不使用进程匹配。([b271074](https://github.com/ChenXiaoming233/override-rules/commit/b27107467acae9f4379d6bf5d6db6383ef153cb2))
+
+### Documentation
+
+- 补充 Steam 细分分流范围、规则顺序及跨平台匹配边界说明。([9da031e](https://github.com/ChenXiaoming233/override-rules/commit/9da031e451bf2e2619fda853f1ad1c7bff556181))
+
 ## [2.8.4](https://github.com/ChenXiaoming233/override-rules/compare/src-v2.8.3...src-v2.8.4) (2026-12-15)
 
 ### Features
