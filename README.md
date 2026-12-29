@@ -100,7 +100,7 @@ https://raw.githubusercontent.com/ChenXiaoming233/override-rules/refs/heads/prev
 
 ~~**Play 商店修复**：~~ 修复国行设备因使用`services.googleapis.cn`域名导致的 Google Play 下载应用时的「等待中…」问题。详见：[「Google Play 商店的国内 CDN：从密码学入门到分流策略优化」](https://blog.l3zc.com/2025/03/chinese-cdn-used-by-playstore/)，已经是默认行为。
 
-~~**Steam 修复**：~~ 用于让 Steam 客户端调用国内 CDN 及 P2P 网络下载，节省大量流量，已经是默认行为。
+~~**Steam 修复**：~~ 用于让 Steam 客户端调用国内 CDN 及 P2P 网络下载，节省大量流量，已经是默认行为。本 Fork 进一步细分 Steam 分流：Valve SDR 服务器网段与下载直连（`SteamFix`、`steamcontent.com`、`GEOSITE,steam@cn`）优先于静态资源规则；商店、社区与 Web API 由 `GFWList` 导向「选择代理」，`checkout.steampowered.com` 同样单独导向「选择代理」；其余 Steam 域名（如登录、客服）回落到 `GEOSITE,steam` 并跟随「游戏平台」组（默认直连）。`steamstatic.com` 图片与静态资源仍按「静态资源」组策略处理。
 
 ### 关于链式代理的说明
 

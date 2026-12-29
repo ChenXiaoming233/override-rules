@@ -153,6 +153,16 @@ flowchart TD
 - `nameserver-policy` 为 `+.linux.do` 指定专用 DoH `https://edge.1molchuan.top/linuxdo#DIRECT`，`respect-rules` 与 `direct-nameserver-follow-policy` 使 DIRECT 解析遵守该策略；
 - 该 DNS 策略仅在流量经过 Mihomo DNS 时生效；浏览器自带 DoH、客户端系统代理绕过列表等属于客户端设置，不由覆写脚本生成。
 
+### Steam 分流
+
+Steam 规则不使用进程路径匹配，跨平台按域名和 Valve 网段分流，顺序如下：
+
+1. `ts.net` 之后放置 12 段 Valve SDR 服务器 `IP-CIDR`（带 `no-resolve`）直连，覆盖 Valve 自营游戏联机中继；
+2. `SteamFix`、`DOMAIN-SUFFIX,steamcontent.com,DIRECT` 与 `GEOSITE,steam@cn,DIRECT` 位于 `StaticResources` 等静态资源规则之前，确保客户端通信与游戏下载直连；
+3. `StaticResources` 保持原位，继续接管 `steamstatic.com` 等 CDN 与静态资源；
+4. `GFWList` 位于 `GEOSITE,steam` 之前，将已收录的商店、社区和 Web API 域名导向「选择代理」；紧跟其后将 `checkout.steampowered.com` 单独导向「选择代理」（GFWList 未收录）；
+5. 剩余的 `GEOSITE,steam` 域名导向「游戏平台」组（默认 `DIRECT`），随后再执行 `GEOSITE,cn` 等通用规则。
+
 ### 数据流
 
 - **分类结果即唯一数据源**：`analyzeNodes()` 一次性返回 `NodeAnalysis`，后续构建阶段不再回读 `config.proxies`，保证判定依据可追溯。
